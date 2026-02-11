@@ -1,26 +1,46 @@
-import { motion } from 'framer-motion'
-import { Send, Users, Clock, ArrowRight } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { SendMoneyForm } from '@/components/transactions/send-money-form'
-import { useTransactions } from '@/hooks/use-transactions'
-import { useAuthStore } from '@/store/auth-store'
-import { formatCurrency, formatDate, truncateUpiId } from '@/lib/utils'
-import { Skeleton } from '@/components/ui/skeleton'
+import { userApi } from "@/api/user.api";
+import { SendMoneyForm } from "@/components/transactions/send-money-form";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useTransactions } from "@/hooks/use-transactions";
+import { useAuthStore } from "@/store/auth-store";
+import type { User } from "@/types/api.types";
+import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import { ArrowRight, Send, Users } from "lucide-react";
 
 export default function SendMoneyPage() {
-  const { user } = useAuthStore()
-  const { transactions, isLoading } = useTransactions()
+  const { user } = useAuthStore();
+  const { transactions, isLoading } = useTransactions();
+
+  // Fetch all users
+  const { data: allUsersResponse, isLoading: isLoadingUsers } = useQuery({
+    queryKey: ["allUsers"],
+    queryFn: () => userApi.getAllUsers(),
+  });
+
+  const allUsers =
+    allUsersResponse?.data?.filter((u) => u.upiId !== user?.upiId) || [];
 
   // Get recent recipients from transactions
   const recentRecipients = transactions
-    .filter((t) => t.senderUpi === user?.upiId && t.status === 'SUCCESS')
+    .filter((t) => t.senderUpi === user?.upiId && t.status === "SUCCESS")
     .slice(0, 5)
-    .reduce((acc, t) => {
-      if (!acc.find((r) => r.upi === t.receiverUpi)) {
-        acc.push({ upi: t.receiverUpi, lastSent: t.date, amount: t.amount })
-      }
-      return acc
-    }, [] as { upi: string; lastSent: string; amount: number }[])
+    .reduce(
+      (acc, t) => {
+        if (!acc.find((r) => r.upi === t.receiverUpi)) {
+          acc.push({ upi: t.receiverUpi, lastSent: t.date, amount: t.amount });
+        }
+        return acc;
+      },
+      [] as { upi: string; lastSent: string; amount: number }[],
+    );
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -28,12 +48,12 @@ export default function SendMoneyPage() {
       opacity: 1,
       transition: { staggerChildren: 0.1 },
     },
-  }
+  };
 
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     visible: { opacity: 1, y: 0 },
-  }
+  };
 
   return (
     <motion.div
@@ -74,22 +94,22 @@ export default function SendMoneyPage() {
           </Card>
         </motion.div>
 
-        {/* Recent Recipients */}
+        {/* All Users */}
         <motion.div variants={itemVariants}>
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="h-5 w-5" />
-                Recent Recipients
+                All Users
               </CardTitle>
               <CardDescription>
-                Quick access to people you've sent money to
+                Quick access to send money to any user
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              {isLoading ? (
+            <CardContent className="max-h-[400px] overflow-y-auto">
+              {isLoadingUsers ? (
                 <div className="space-y-3">
-                  {[...Array(3)].map((_, i) => (
+                  {[...Array(5)].map((_, i) => (
                     <div key={i} className="flex items-center gap-3">
                       <Skeleton className="h-10 w-10 rounded-full" />
                       <div className="flex-1">
@@ -99,29 +119,49 @@ export default function SendMoneyPage() {
                     </div>
                   ))}
                 </div>
-              ) : recentRecipients.length === 0 ? (
+              ) : allUsers.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
                   <div className="rounded-full bg-muted p-4 mb-3">
-                    <Clock className="h-6 w-6 text-muted-foreground" />
+                    <Users className="h-6 w-6 text-muted-foreground" />
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    No recent recipients yet
+                    No users available
                   </p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {recentRecipients.map((recipient) => (
+                  {allUsers.map((u: User) => (
                     <div
-                      key={recipient.upi}
+                      key={u.id}
                       className="flex items-center gap-3 rounded-lg border p-3 hover:bg-muted/50 transition-colors cursor-pointer group"
+                      onClick={() => {
+                        const form = document.querySelector(
+                          'input[name="receiverUpi"]',
+                        ) as HTMLInputElement;
+                        if (form) {
+                          form.value = u.upiId;
+                          form.dispatchEvent(
+                            new Event("input", { bubbles: true }),
+                          );
+                          form.focus();
+                        }
+                      }}
                     >
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold">
-                        {recipient.upi.charAt(0).toUpperCase()}
+                        {u.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate" title={recipient.upi}>{truncateUpiId(recipient.upi)}</p>
+                        <p className="font-medium truncate" title={u.name}>
+                          {u.name}
+                        </p>
+                        <p
+                          className="text-xs text-muted-foreground truncate"
+                          title={u.upiId}
+                        >
+                          {u.upiId}
+                        </p>
                         <p className="text-xs text-muted-foreground">
-                          Last: {formatCurrency(recipient.amount)} • {formatDate(recipient.lastSent)}
+                          {u.phoneNumber}
                         </p>
                       </div>
                       <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -134,5 +174,5 @@ export default function SendMoneyPage() {
         </motion.div>
       </div>
     </motion.div>
-  )
+  );
 }
