@@ -13,9 +13,11 @@ import type { User } from "@/types/api.types";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { ArrowRight, Send, Users } from "lucide-react";
+import { useState } from "react";
 
 export default function SendMoneyPage() {
   const { user } = useAuthStore();
+  const [selectedUpiId, setSelectedUpiId] = useState<string>("");
 
   // Fetch all users
   const { data: allUsersResponse, isLoading: isLoadingUsers } = useQuery({
@@ -73,7 +75,7 @@ export default function SendMoneyPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <SendMoneyForm />
+              <SendMoneyForm selectedUpiId={selectedUpiId} />
             </CardContent>
           </Card>
         </motion.div>
@@ -117,19 +119,8 @@ export default function SendMoneyPage() {
                   {allUsers.map((u: User) => (
                     <div
                       key={u.id}
-                      className="flex items-center gap-3 rounded-lg border p-3 hover:bg-muted/50 transition-colors cursor-pointer group"
-                      onClick={() => {
-                        const form = document.querySelector(
-                          'input[name="receiverUpi"]',
-                        ) as HTMLInputElement;
-                        if (form) {
-                          form.value = u.upiId;
-                          form.dispatchEvent(
-                            new Event("input", { bubbles: true }),
-                          );
-                          form.focus();
-                        }
-                      }}
+                      className={`flex items-center gap-3 rounded-lg border p-3 hover:bg-muted/50 transition-colors cursor-pointer group ${selectedUpiId === u.upiId ? "bg-primary/10 border-primary" : ""}`}
+                      onClick={() => setSelectedUpiId(u.upiId)}
                     >
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold">
                         {u.name.charAt(0).toUpperCase()}
