@@ -8,7 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useTransactions } from "@/hooks/use-transactions";
 import { useAuthStore } from "@/store/auth-store";
 import type { User } from "@/types/api.types";
 import { useQuery } from "@tanstack/react-query";
@@ -17,7 +16,6 @@ import { ArrowRight, Send, Users } from "lucide-react";
 
 export default function SendMoneyPage() {
   const { user } = useAuthStore();
-  const { transactions, isLoading } = useTransactions();
 
   // Fetch all users
   const { data: allUsersResponse, isLoading: isLoadingUsers } = useQuery({
@@ -27,20 +25,6 @@ export default function SendMoneyPage() {
 
   const allUsers =
     allUsersResponse?.data?.filter((u) => u.upiId !== user?.upiId) || [];
-
-  // Get recent recipients from transactions
-  const recentRecipients = transactions
-    .filter((t) => t.senderUpi === user?.upiId && t.status === "SUCCESS")
-    .slice(0, 5)
-    .reduce(
-      (acc, t) => {
-        if (!acc.find((r) => r.upi === t.receiverUpi)) {
-          acc.push({ upi: t.receiverUpi, lastSent: t.date, amount: t.amount });
-        }
-        return acc;
-      },
-      [] as { upi: string; lastSent: string; amount: number }[],
-    );
 
   const containerVariants = {
     hidden: { opacity: 0 },
