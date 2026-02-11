@@ -2,10 +2,11 @@ import { useAuthStore } from "@/store/auth-store";
 import type { ApiResponse } from "@/types/api.types";
 import axios, { AxiosError } from "axios";
 
-// const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080' || 'http://192.168.1.102:8080'
-// const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://192.168.1.102:8080'
-// const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://192.168.137.1:8080'
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+// In production, use relative URL to go through Vercel's proxy (avoids mixed content issues)
+// In development, use the full backend URL from environment variable
+const API_BASE_URL = import.meta.env.PROD
+  ? ""
+  : import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 const API_TIMEOUT = Number(import.meta.env.VITE_API_TIMEOUT) || 30000;
 
 export const apiClient = axios.create({
