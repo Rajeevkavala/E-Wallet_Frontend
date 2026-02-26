@@ -165,7 +165,7 @@ export function SendMoneyForm({ selectedUpiId }: SendMoneyFormProps = {}) {
                             <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                               placeholder="example@upi"
-                              className="pl-10"
+                              className="pl-10 rounded-xl h-11 bg-muted/50 border-border/50"
                               {...field}
                             />
                           </div>
@@ -197,7 +197,7 @@ export function SendMoneyForm({ selectedUpiId }: SendMoneyFormProps = {}) {
                           <Input
                             type="number"
                             placeholder="0.00"
-                            className="pl-10 text-2xl font-semibold h-14"
+                            className="pl-10 text-2xl font-semibold h-14 rounded-xl bg-muted/50 border-border/50"
                             {...field}
                           />
                         </div>
@@ -224,7 +224,7 @@ export function SendMoneyForm({ selectedUpiId }: SendMoneyFormProps = {}) {
 
                 <Button
                   type="submit"
-                  className="w-full h-12 text-base"
+                  className="w-full h-12 text-base bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold shadow-md shadow-green-500/20 rounded-xl"
                   size="lg"
                   disabled={isSending}
                 >

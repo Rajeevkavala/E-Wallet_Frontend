@@ -1,8 +1,8 @@
-import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Home, ArrowLeft } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { SparklesCore } from '@/components/aceternity/sparkles'
+import { SparklesCore } from "@/components/aceternity/sparkles";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+import { ArrowLeft, Home } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function NotFoundPage() {
   return (
@@ -29,10 +29,10 @@ export default function NotFoundPage() {
         >
           {/* 404 Number */}
           <motion.h1
-            className="text-[150px] md:text-[200px] font-bold leading-none bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary/50 to-primary"
+            className="text-[150px] md:text-[200px] font-extrabold leading-none bg-clip-text text-transparent bg-gradient-to-r from-green-500 via-emerald-500 to-green-600"
             initial={{ y: -20 }}
             animate={{ y: 0 }}
-            transition={{ type: 'spring', stiffness: 100 }}
+            transition={{ type: "spring", stiffness: 100 }}
           >
             404
           </motion.h1>
@@ -58,13 +58,22 @@ export default function NotFoundPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
           >
-            <Button asChild size="lg">
+            <Button
+              asChild
+              size="lg"
+              className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white shadow-md shadow-green-500/20 rounded-xl"
+            >
               <Link to="/dashboard">
                 <Home className="mr-2 h-4 w-4" />
                 Go to Dashboard
               </Link>
             </Button>
-            <Button variant="outline" size="lg" onClick={() => window.history.back()}>
+            <Button
+              variant="outline"
+              size="lg"
+              className="rounded-xl"
+              onClick={() => window.history.back()}
+            >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Go Back
             </Button>
@@ -72,5 +81,5 @@ export default function NotFoundPage() {
         </motion.div>
       </div>
     </div>
-  )
+  );
 }

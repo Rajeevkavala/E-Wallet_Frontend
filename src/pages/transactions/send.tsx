@@ -64,10 +64,10 @@ export default function SendMoneyPage() {
       <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
         {/* Send Money Form */}
         <motion.div variants={itemVariants}>
-          <Card>
+          <Card className="border-0 shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Send className="h-5 w-5" />
+                <Send className="h-5 w-5 text-green-500" />
                 New Transfer
               </CardTitle>
               <CardDescription>
@@ -82,10 +82,10 @@ export default function SendMoneyPage() {
 
         {/* All Users */}
         <motion.div variants={itemVariants}>
-          <Card>
+          <Card className="border-0 shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
+                <Users className="h-5 w-5 text-blue-500" />
                 All Users
               </CardTitle>
               <CardDescription>
@@ -107,7 +107,7 @@ export default function SendMoneyPage() {
                 </div>
               ) : allUsers.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <div className="rounded-full bg-muted p-4 mb-3">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted mb-3">
                     <Users className="h-6 w-6 text-muted-foreground" />
                   </div>
                   <p className="text-sm text-muted-foreground">
@@ -119,10 +119,10 @@ export default function SendMoneyPage() {
                   {allUsers.map((u: User) => (
                     <div
                       key={u.id}
-                      className={`flex items-center gap-3 rounded-lg border p-3 hover:bg-muted/50 transition-colors cursor-pointer group ${selectedUpiId === u.upiId ? "bg-primary/10 border-primary" : ""}`}
+                      className={`flex items-center gap-3 rounded-xl border p-3.5 hover:bg-muted/50 transition-all cursor-pointer group ${selectedUpiId === u.upiId ? "bg-green-500/10 border-green-500/40 shadow-sm" : "border-border/50 hover:border-border"}`}
                       onClick={() => setSelectedUpiId(u.upiId)}
                     >
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/10 text-green-600 dark:text-green-400 font-bold text-sm">
                         {u.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">

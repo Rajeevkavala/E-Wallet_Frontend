@@ -1,54 +1,59 @@
-import { Outlet } from 'react-router-dom'
-import { Sidebar } from './sidebar'
-import { Navbar } from './navbar'
-import { MobileHeader } from './mobile-header'
-import { BottomNav } from './bottom-nav'
-import { useAppStore } from '@/store/app-store'
-import { cn } from '@/lib/utils'
-import { useEffect } from 'react'
-import { useMediaQuery } from '@/hooks/use-media-query'
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { cn } from "@/lib/utils";
+import { useAppStore } from "@/store/app-store";
+import { motion } from "framer-motion";
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { BottomNav } from "./bottom-nav";
+import { MobileHeader } from "./mobile-header";
+import { Navbar } from "./navbar";
+import { Sidebar } from "./sidebar";
 
 export function DashboardLayout() {
-  const { sidebarOpen, setSidebarOpen } = useAppStore()
-  const isDesktop = useMediaQuery('(min-width: 768px)')
+  const { sidebarOpen, setSidebarOpen } = useAppStore();
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const location = useLocation();
 
-  // Auto-close sidebar on mobile route change could be added here if needed,
-  // but for now generic handling.
-  
-  // Sync state with media query
   useEffect(() => {
     if (isDesktop) {
-      setSidebarOpen(true)
+      setSidebarOpen(true);
     } else {
-      setSidebarOpen(false)
+      setSidebarOpen(false);
     }
-  }, [isDesktop, setSidebarOpen])
+  }, [isDesktop, setSidebarOpen]);
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-gradient-to-br from-background via-background to-muted/20">
       {/* Desktop Sidebar */}
       <Sidebar />
-      
-      <div 
+
+      <div
         className={cn(
-          "flex-1 flex flex-col transition-all duration-200 ease-in-out",
-          sidebarOpen ? "md:ml-64" : "ml-0"
+          "flex-1 flex flex-col transition-all duration-300 ease-in-out",
+          sidebarOpen ? "md:ml-64" : "ml-0",
         )}
       >
         {/* Desktop Navbar */}
         <Navbar />
-        
+
         {/* Mobile Header */}
         <MobileHeader />
-        
+
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 pb-20 md:pb-6">
-          <Outlet />
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 pb-20 md:pb-6">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+          >
+            <Outlet />
+          </motion.div>
         </main>
-        
+
         {/* Mobile Bottom Navigation */}
         <BottomNav />
       </div>
     </div>
-  )
+  );
 }

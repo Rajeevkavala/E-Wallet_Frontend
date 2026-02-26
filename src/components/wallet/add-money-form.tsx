@@ -1,9 +1,4 @@
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, IndianRupee, Loader2, CheckCircle2, CreditCard, Building2, Smartphone } from 'lucide-react'
-import { useState } from 'react'
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -11,44 +6,70 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { useWallet } from '@/hooks/use-wallet'
-import { useAuthStore } from '@/store/auth-store'
-import { cn } from '@/lib/utils'
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useWallet } from "@/hooks/use-wallet";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/auth-store";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Building2,
+  CheckCircle2,
+  CreditCard,
+  IndianRupee,
+  Loader2,
+  Plus,
+  Smartphone,
+} from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 const addMoneySchema = z.object({
   amount: z
     .string()
-    .min(1, 'Amount is required')
-    .refine((val) => !isNaN(Number(val)) && Number(val) >= 1, 'Minimum amount is ₹1')
-    .refine((val) => Number(val) <= 100000, 'Maximum amount is ₹1,00,000'),
-})
+    .min(1, "Amount is required")
+    .refine(
+      (val) => !isNaN(Number(val)) && Number(val) >= 1,
+      "Minimum amount is ₹1",
+    )
+    .refine((val) => Number(val) <= 100000, "Maximum amount is ₹1,00,000"),
+});
 
-type AddMoneyFormValues = z.infer<typeof addMoneySchema>
+type AddMoneyFormValues = z.infer<typeof addMoneySchema>;
 
 const paymentMethods = [
-  { id: 'upi', name: 'UPI', icon: Smartphone, description: 'Pay via UPI' },
-  { id: 'card', name: 'Debit/Credit Card', icon: CreditCard, description: 'Visa, Mastercard' },
-  { id: 'netbanking', name: 'Net Banking', icon: Building2, description: 'All major banks' },
-]
+  { id: "upi", name: "UPI", icon: Smartphone, description: "Pay via UPI" },
+  {
+    id: "card",
+    name: "Debit/Credit Card",
+    icon: CreditCard,
+    description: "Visa, Mastercard",
+  },
+  {
+    id: "netbanking",
+    name: "Net Banking",
+    icon: Building2,
+    description: "All major banks",
+  },
+];
 
 export function AddMoneyForm() {
-  const [isSuccess, setIsSuccess] = useState(false)
-  const [selectedMethod, setSelectedMethod] = useState('upi')
-  const { user } = useAuthStore()
-  const { addMoney, isAddingMoney } = useWallet()
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [selectedMethod, setSelectedMethod] = useState("upi");
+  const { user } = useAuthStore();
+  const { addMoney, isAddingMoney } = useWallet();
 
   const form = useForm<AddMoneyFormValues>({
     resolver: zodResolver(addMoneySchema),
     defaultValues: {
-      amount: '',
+      amount: "",
     },
-  })
+  });
 
   const onSubmit = (data: AddMoneyFormValues) => {
-    if (!user?.upiId) return
+    if (!user?.upiId) return;
 
     addMoney(
       {
@@ -57,15 +78,15 @@ export function AddMoneyForm() {
       },
       {
         onSuccess: () => {
-          setIsSuccess(true)
+          setIsSuccess(true);
           setTimeout(() => {
-            setIsSuccess(false)
-            form.reset()
-          }, 2000)
+            setIsSuccess(false);
+            form.reset();
+          }, 2000);
         },
-      }
-    )
-  }
+      },
+    );
+  };
 
   return (
     <AnimatePresence mode="wait">
@@ -80,7 +101,7 @@ export function AddMoneyForm() {
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ type: 'spring', duration: 0.5 }}
+            transition={{ type: "spring", duration: 0.5 }}
             className="flex h-20 w-20 items-center justify-center rounded-full bg-green-500"
           >
             <CheckCircle2 className="h-10 w-10 text-white" />
@@ -98,28 +119,36 @@ export function AddMoneyForm() {
         >
           {/* Payment Methods */}
           <div>
-            <label className="text-sm font-medium mb-3 block">Payment Method</label>
+            <label className="text-sm font-medium mb-3 block">
+              Payment Method
+            </label>
             <div className="grid gap-3">
               {paymentMethods.map((method) => (
                 <div
                   key={method.id}
                   onClick={() => setSelectedMethod(method.id)}
                   className={cn(
-                    'flex items-center gap-4 rounded-lg border p-4 cursor-pointer transition-all',
+                    "flex items-center gap-4 rounded-xl border p-4 cursor-pointer transition-all",
                     selectedMethod === method.id
-                      ? 'border-primary bg-primary/5'
-                      : 'border-border hover:border-muted-foreground/50'
+                      ? "border-green-500/50 bg-green-500/5 shadow-sm"
+                      : "border-border/50 hover:border-border",
                   )}
                 >
-                  <div className={cn(
-                    'flex h-10 w-10 items-center justify-center rounded-lg',
-                    selectedMethod === method.id ? 'bg-primary text-primary-foreground' : 'bg-muted'
-                  )}>
+                  <div
+                    className={cn(
+                      "flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
+                      selectedMethod === method.id
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted",
+                    )}
+                  >
                     <method.icon className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="font-medium">{method.name}</p>
-                    <p className="text-xs text-muted-foreground">{method.description}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {method.description}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -140,7 +169,7 @@ export function AddMoneyForm() {
                         <Input
                           type="number"
                           placeholder="0.00"
-                          className="pl-10 text-2xl font-semibold h-14"
+                          className="pl-10 text-2xl font-semibold h-14 rounded-xl bg-muted/50 border-border/50"
                           {...field}
                         />
                       </div>
@@ -158,7 +187,7 @@ export function AddMoneyForm() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => form.setValue('amount', String(amount))}
+                    onClick={() => form.setValue("amount", String(amount))}
                   >
                     ₹{amount.toLocaleString()}
                   </Button>
@@ -167,7 +196,7 @@ export function AddMoneyForm() {
 
               <Button
                 type="submit"
-                className="w-full h-12 text-base"
+                className="w-full h-12 text-base bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold shadow-md shadow-green-500/20 rounded-xl"
                 size="lg"
                 disabled={isAddingMoney}
               >
@@ -188,5 +217,5 @@ export function AddMoneyForm() {
         </motion.div>
       )}
     </AnimatePresence>
-  )
+  );
 }

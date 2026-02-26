@@ -1,26 +1,32 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { QrCode, ArrowLeft } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { QRScanner } from '@/components/scanner/qr-scanner'
-import { SendMoneyForm } from '@/components/transactions/send-money-form'
-import { useNavigate } from 'react-router-dom'
+import { QRScanner } from "@/components/scanner/qr-scanner";
+import { SendMoneyForm } from "@/components/transactions/send-money-form";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { motion } from "framer-motion";
+import { ArrowLeft, QrCode } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function ScanAndPayPage() {
-  const [showScanner, setShowScanner] = useState(true)
-  const [scannedUpi, setScannedUpi] = useState<string | null>(null)
-  const navigate = useNavigate()
+  const [showScanner, setShowScanner] = useState(true);
+  const [scannedUpi, setScannedUpi] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const handleScan = (upiId: string) => {
-    setScannedUpi(upiId)
-    setShowScanner(false)
-  }
+    setScannedUpi(upiId);
+    setShowScanner(false);
+  };
 
   const handleRescan = () => {
-    setScannedUpi(null)
-    setShowScanner(true)
-  }
+    setScannedUpi(null);
+    setShowScanner(true);
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -28,20 +34,17 @@ export default function ScanAndPayPage() {
       opacity: 1,
       transition: { staggerChildren: 0.1 },
     },
-  }
+  };
 
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     visible: { opacity: 1, y: 0 },
-  }
+  };
 
   return (
     <div className="min-h-full">
       {showScanner && (
-        <QRScanner
-          onScan={handleScan}
-          onClose={() => navigate('/dashboard')}
-        />
+        <QRScanner onScan={handleScan} onClose={() => navigate("/dashboard")} />
       )}
 
       {!showScanner && (
@@ -78,7 +81,7 @@ export default function ScanAndPayPage() {
 
           {scannedUpi && (
             <motion.div variants={itemVariants} className="max-w-2xl">
-              <Card>
+              <Card className="border-0 shadow-md">
                 <CardHeader>
                   <CardTitle>Complete Payment</CardTitle>
                   <CardDescription>
@@ -86,10 +89,10 @@ export default function ScanAndPayPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <SendMoneyForm initialUpiId={scannedUpi} />
+                  <SendMoneyForm selectedUpiId={scannedUpi} />
                   <Button
                     variant="outline"
-                    className="w-full mt-4"
+                    className="w-full mt-4 rounded-xl"
                     onClick={handleRescan}
                   >
                     <QrCode className="mr-2 h-4 w-4" />
@@ -102,5 +105,5 @@ export default function ScanAndPayPage() {
         </motion.div>
       )}
     </div>
-  )
+  );
 }

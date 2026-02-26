@@ -1,53 +1,61 @@
-import { QRCodeSVG } from 'qrcode.react'
-import { Download, Copy, CheckCircle2 } from 'lucide-react'
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { toast } from 'sonner'
-import { truncateUpiId } from '@/lib/utils'
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { truncateUpiId } from "@/lib/utils";
+import { CheckCircle2, Copy, Download } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface QRCodeCardProps {
-  upiId: string
-  name: string
+  upiId: string;
+  name: string;
 }
 
 export function QRCodeCard({ upiId, name }: QRCodeCardProps) {
-  const [copied, setCopied] = useState(false)
-  
+  const [copied, setCopied] = useState(false);
+
   // Generate UPI payment URL
-  const upiUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(name)}`
+  const upiUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(name)}`;
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(upiId)
-      setCopied(true)
-      toast.success('UPI ID copied to clipboard')
-      setTimeout(() => setCopied(false), 2000)
+      await navigator.clipboard.writeText(upiId);
+      setCopied(true);
+      toast.success("UPI ID copied to clipboard");
+      setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      toast.error('Failed to copy UPI ID')
+      toast.error("Failed to copy UPI ID");
     }
-  }
+  };
 
   const handleDownload = () => {
-    const canvas = document.getElementById('qr-code-canvas') as HTMLCanvasElement | null
-    if (!canvas) return
+    const canvas = document.getElementById(
+      "qr-code-canvas",
+    ) as HTMLCanvasElement | null;
+    if (!canvas) return;
 
-    const link = document.createElement('a')
-    link.download = `${name.replace(/\s+/g, '-')}-qr-code.png`
-    link.href = canvas.toDataURL('image/png')
-    link.click()
-  }
+    const link = document.createElement("a");
+    link.download = `${name.replace(/\s+/g, "-")}-qr-code.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
 
   return (
-    <Card>
-      <CardHeader className="text-center pb-3 md:pb-4 px-4 md:px-6">
+    <Card className="border-0 shadow-md overflow-hidden">
+      <CardHeader className="text-center pb-3 md:pb-4 px-4 md:px-6 bg-gradient-to-b from-green-500/5 to-transparent">
         <CardTitle className="text-base md:text-lg">Your QR Code</CardTitle>
         <CardDescription className="text-xs md:text-sm">
           Scan this QR code to receive payments
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center space-y-4">
-        <div className="rounded-xl bg-white p-3 md:p-4 shadow-sm">
+        <div className="rounded-2xl bg-white p-4 md:p-5 shadow-sm ring-1 ring-black/5">
           <QRCodeSVG
             id="qr-code-svg"
             value={upiUrl}
@@ -55,18 +63,23 @@ export function QRCodeCard({ upiId, name }: QRCodeCardProps) {
             level="H"
             includeMargin
             imageSettings={{
-              src: '/wallet-icon.png',
+              src: "/wallet-icon.png",
               height: 40,
               width: 40,
               excavate: true,
             }}
           />
           {/* Hidden canvas for download */}
-          <canvas id="qr-code-canvas" style={{ display: 'none' }} />
+          <canvas id="qr-code-canvas" style={{ display: "none" }} />
         </div>
 
-        <div className="flex items-center gap-2 rounded-lg bg-muted px-3 md:px-4 py-2">
-          <span className="text-xs md:text-sm font-medium truncate max-w-[200px] md:max-w-none" title={upiId}>{truncateUpiId(upiId, 15)}</span>
+        <div className="flex items-center gap-2 rounded-xl bg-muted/80 px-4 py-2.5">
+          <span
+            className="text-xs md:text-sm font-medium truncate max-w-[200px] md:max-w-none"
+            title={upiId}
+          >
+            {truncateUpiId(upiId, 15)}
+          </span>
           <button
             onClick={handleCopy}
             className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
@@ -87,5 +100,5 @@ export function QRCodeCard({ upiId, name }: QRCodeCardProps) {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

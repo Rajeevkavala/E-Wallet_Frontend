@@ -1,10 +1,4 @@
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Eye, EyeOff, User, Mail, Phone, Lock, Loader2 } from 'lucide-react'
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -12,54 +6,65 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { useAuth } from '@/hooks/use-auth'
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/use-auth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { motion } from "framer-motion";
+import { AtSign, Eye, EyeOff, Loader2, Lock, Phone, User } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Link, useNavigate } from "react-router-dom";
+import { z } from "zod";
 
-const registerSchema = z.object({
-  name: z
-    .string()
-    .min(2, 'Name must be at least 2 characters')
-    .max(50, 'Name must be less than 50 characters'),
-  phoneNumber: z
-    .string()
-    .min(10, 'Phone number must be 10 digits')
-    .max(10, 'Phone number must be 10 digits')
-    .regex(/^[0-9]+$/, 'Phone number must contain only digits'),
-  upiId: z
-    .string()
-    .min(1, 'UPI ID is required')
-    .regex(/^[a-zA-Z0-9._-]+@[a-zA-Z]+$/, 'UPI ID must be in format: name@provider'),
-  pin: z
-    .string()
-    .min(4, 'PIN must be at least 4 digits')
-    .max(6, 'PIN must be at most 6 digits')
-    .regex(/^[0-9]+$/, 'PIN must contain only digits'),
-  confirmPin: z.string(),
-}).refine((data) => data.pin === data.confirmPin, {
-  message: "PINs don't match",
-  path: ['confirmPin'],
-})
+const registerSchema = z
+  .object({
+    name: z
+      .string()
+      .min(2, "Name must be at least 2 characters")
+      .max(50, "Name must be less than 50 characters"),
+    phoneNumber: z
+      .string()
+      .min(10, "Phone number must be 10 digits")
+      .max(10, "Phone number must be 10 digits")
+      .regex(/^[0-9]+$/, "Phone number must contain only digits"),
+    upiId: z
+      .string()
+      .min(1, "UPI ID is required")
+      .regex(
+        /^[a-zA-Z0-9._-]+@[a-zA-Z]+$/,
+        "UPI ID must be in format: name@provider",
+      ),
+    pin: z
+      .string()
+      .min(4, "PIN must be at least 4 digits")
+      .max(6, "PIN must be at most 6 digits")
+      .regex(/^[0-9]+$/, "PIN must contain only digits"),
+    confirmPin: z.string(),
+  })
+  .refine((data) => data.pin === data.confirmPin, {
+    message: "PINs don't match",
+    path: ["confirmPin"],
+  });
 
-type RegisterFormValues = z.infer<typeof registerSchema>
+type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export function RegisterForm() {
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const navigate = useNavigate()
-  const { register, isRegistering } = useAuth()
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const navigate = useNavigate();
+  const { register, isRegistering } = useAuth();
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      name: '',
-      phoneNumber: '',
-      upiId: '',
-      pin: '',
-      confirmPin: '',
+      name: "",
+      phoneNumber: "",
+      upiId: "",
+      pin: "",
+      confirmPin: "",
     },
-  })
+  });
 
   const onSubmit = (data: RegisterFormValues) => {
     register(
@@ -71,11 +76,11 @@ export function RegisterForm() {
       },
       {
         onSuccess: () => {
-          navigate('/dashboard')
+          navigate("/dashboard");
         },
-      }
-    )
-  }
+      },
+    );
+  };
 
   const formVariants = {
     hidden: { opacity: 0 },
@@ -85,16 +90,16 @@ export function RegisterForm() {
         staggerChildren: 0.1,
       },
     },
-  }
+  };
 
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.4, ease: 'easeOut' as const },
+      transition: { duration: 0.4, ease: "easeOut" as const },
     },
-  }
+  };
 
   return (
     <motion.div
@@ -117,7 +122,7 @@ export function RegisterForm() {
                       <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                       <Input
                         placeholder="John Doe"
-                        className="pl-10"
+                        className="pl-10 rounded-xl h-11 bg-muted/50 border-border/50 focus:border-green-500/50 transition-colors"
                         {...field}
                       />
                     </div>
@@ -141,7 +146,7 @@ export function RegisterForm() {
                       <Input
                         placeholder="9876543210"
                         maxLength={10}
-                        className="pl-10"
+                        className="pl-10 rounded-xl h-11 bg-muted/50 border-border/50 focus:border-green-500/50 transition-colors"
                         {...field}
                       />
                     </div>
@@ -161,10 +166,10 @@ export function RegisterForm() {
                   <FormLabel>UPI ID</FormLabel>
                   <FormControl>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <AtSign className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                       <Input
                         placeholder="yourname@upi"
-                        className="pl-10"
+                        className="pl-10 rounded-xl h-11 bg-muted/50 border-border/50 focus:border-green-500/50 transition-colors"
                         {...field}
                       />
                     </div>
@@ -186,16 +191,16 @@ export function RegisterForm() {
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                       <Input
-                        type={showPassword ? 'text' : 'password'}
+                        type={showPassword ? "text" : "password"}
                         placeholder="••••"
                         maxLength={6}
-                        className="pl-10 pr-10"
+                        className="pl-10 pr-10 rounded-xl h-11 bg-muted/50 border-border/50 focus:border-green-500/50 transition-colors"
                         {...field}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -222,16 +227,18 @@ export function RegisterForm() {
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                       <Input
-                        type={showConfirmPassword ? 'text' : 'password'}
+                        type={showConfirmPassword ? "text" : "password"}
                         placeholder="••••"
                         maxLength={6}
-                        className="pl-10 pr-10"
+                        className="pl-10 pr-10 rounded-xl h-11 bg-muted/50 border-border/50 focus:border-green-500/50 transition-colors"
                         {...field}
                       />
                       <button
                         type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                       >
                         {showConfirmPassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -250,7 +257,7 @@ export function RegisterForm() {
           <motion.div variants={itemVariants} className="pt-2">
             <Button
               type="submit"
-              className="w-full h-11"
+              className="w-full h-11 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold shadow-md shadow-green-500/20 transition-all duration-300 rounded-xl"
               disabled={isRegistering}
             >
               {isRegistering ? (
@@ -259,7 +266,7 @@ export function RegisterForm() {
                   Creating account...
                 </>
               ) : (
-                'Create Account'
+                "Create Account"
               )}
             </Button>
           </motion.div>
@@ -268,15 +275,15 @@ export function RegisterForm() {
 
       <motion.div variants={itemVariants} className="mt-6 text-center">
         <p className="text-sm text-muted-foreground">
-          Already have an account?{' '}
+          Already have an account?{" "}
           <Link
             to="/auth/login"
-            className="font-medium text-primary hover:underline"
+            className="font-semibold text-green-600 dark:text-green-400 hover:underline"
           >
             Sign in
           </Link>
         </p>
       </motion.div>
     </motion.div>
-  )
+  );
 }
